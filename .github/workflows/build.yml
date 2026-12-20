@@ -6,18 +6,12 @@ on:
     branches:
       - "**"
 
+permissions:
+  contents: write
+
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        config:
-        - name: Android64
-          target: Android64
-        - name: Android32
-          target: Android32
-
-    name: ${{ matrix.config.name }}
+    name: Android64
     runs-on: ubuntu-latest
 
     steps:
@@ -27,10 +21,25 @@ jobs:
         id: build
         uses: geode-sdk/build-geode-mod@main
         with:
-          target: ${{ matrix.config.target }}
+          target: Android64
 
-      - name: Guardar el mod
-        uses: actions/upload-artifact@v7
-        with:
-          name: Mod-${{ matrix.config.name }}
-          path: ${{ steps.build.outputs.build-output }}/*.geode
+      - name: Verificar el paquete
+        run: |
+          set -e
+          FILE="$(ls "${{ steps.build.outputs.build-output }}"/*.geode | head -n 1)"
+          echo "Archivo generado: $FILE"
+          ls -la "$FILE"
+          unzip -l "$FILE"
+          unzip -p "$FILE" mod.json | python3 -m json.tool
+          echo "El paquete es valido"
+          cp "$FILE" ./usuario.editor-gd-1-0.geode
+
+      - name: Publicar descarga directa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima -y --cleanup-tag || true
+          gh release create ultima ./usuario.editor-gd-1-0.geode \
+            --title "Editor GD 1.0 (ultima version)" \
+            --notes "Descarga el archivo usuario.editor-gd-1-0.geode" \
+            --target "${{ github.sha }}"
