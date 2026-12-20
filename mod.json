@@ -8,7 +8,7 @@
 	},
 	"id": "usuario.editor-gd-1-0",
 	"name": "Editor GD 1.0",
-	"version": "v1.0.2",
+	"version": "v1.0.3",
 	"developer": "Usuario",
 	"description": "Convierte el editor de niveles en el de Geometry Dash 1.0: solo objetos de la 1.0, sin copiar/pegar, sin giros de 45 grados y sin movimiento libre."
 }
